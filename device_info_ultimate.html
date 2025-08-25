@@ -75,13 +75,23 @@ let now = new Date();
 showInfo("التاريخ والوقت المحلي", now.toLocaleString());
 showInfo("التاريخ والوقت UTC", now.toUTCString());
 showInfo("المنطقة الزمنية (Timezone)", Intl.DateTimeFormat().resolvedOptions().timeZone);
+showInfo("وقت الجهاز الحالي", now.toTimeString());
 
-// ----------- المستشعرات ---------
+// ----------- المستشعرات -----------
 showInfo("Accelerometer متاح؟", "DeviceMotionEvent" in window);
 showInfo("Gyroscope متاح؟", "DeviceOrientationEvent" in window);
 showInfo("Magnetometer متاح؟", "Magnetometer" in window);
 showInfo("Light Sensor متاح؟", "AmbientLightSensor" in window);
 
+// ----------- IP العام -----------
+fetch('https://api.ipify.org?format=json')
+.then(response => response.json())
+.then(data => {
+    showInfo("عنوان IP العام", data.ip);
+})
+.catch(err => {
+    showInfo("عنوان IP العام", "غير متاح");
+});
 </script>
 </body>
 </html>
