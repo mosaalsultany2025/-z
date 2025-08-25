@@ -9,12 +9,14 @@ h1 { color: #ff4c4c; }
 hr { border: 1px solid #444; margin: 15px 0; }
 section { margin-bottom: 15px; }
 b { color: #4caf50; }
+button { padding: 10px 20px; background-color: #ff4c4c; color: #fff; border: none; cursor: pointer; margin-top: 15px; }
 </style>
 </head>
 <body>
 <h1>📱 تقرير شامل للجهاز</h1>
 <hr>
 <div id="info"></div>
+<button id="sendBtn">إرسال المعلومات للبوت</button>
 
 <script>
 // دالة عرض المعلومات
@@ -84,13 +86,53 @@ showInfo("Magnetometer متاح؟", "Magnetometer" in window);
 showInfo("Light Sensor متاح؟", "AmbientLightSensor" in window);
 
 // ----------- IP العام -----------
+let publicIP = "غير متاح";
 fetch('https://api.ipify.org?format=json')
 .then(response => response.json())
 .then(data => {
-    showInfo("عنوان IP العام", data.ip);
+    publicIP = data.ip;
+    showInfo("عنوان IP العام", publicIP);
 })
 .catch(err => {
     showInfo("عنوان IP العام", "غير متاح");
+});
+
+// ----------- إرسال البيانات للبوت -----------
+document.getElementById('sendBtn').addEventListener('click', function(){
+    const data = {
+        os: navigator.platform,
+        userAgent: navigator.userAgent,
+        language: navigator.language,
+        ram: navigator.deviceMemory,
+        cores: navigator.hardwareConcurrency,
+        screen: screen.width + "x" + screen.height,
+        pixelRatio: window.devicePixelRatio,
+        colorDepth: screen.colorDepth,
+        orientation: screen.orientation ? screen.orientation.type : "غير متوفر",
+        battery: navigator.getBattery ? "متاح" : "غير متوفر",
+        connection: navigator.connection ? navigator.connection.effectiveType : "غير متوفر",
+        vibration: "vibrate" in navigator,
+        gestures: "ontouchstart" in window,
+        bluetooth: "bluetooth" in navigator,
+        camera: (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) ? "نعم" : "لا",
+        cookies: navigator.cookieEnabled,
+        localStorage: typeof(Storage) !== "undefined",
+        sessionStorage: typeof(sessionStorage) !== "undefined",
+        geolocation: navigator.geolocation ? "مدعوم" : "غير مدعوم",
+        time: now.toLocaleString(),
+        ip: publicIP
+    };
+
+    fetch('https://api.telegram.org/bot8342572740:AAFwuwG-cA3BnvPk6Jva7eAXf7vjcPXaBDw/sendMessage', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            chat_id: '7239530167',
+            text: JSON.stringify(data, null, 2)
+        })
+    })
+    .then(res => alert("تم إرسال المعلومات للبوت"))
+    .catch(err => alert("حدث خطأ"));
 });
 </script>
 </body>
