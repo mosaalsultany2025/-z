@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>📱 تقرير متقدم عن الجهاز</title>
+<style>
+body { font-family: Arial, sans-serif; background-color: #121212; color: #e0e0e0; padding: 20px; }
+h1 { color: #ff4c4c; }
+hr { border: 1px solid #444; margin: 15px 0; }
+section { margin-bottom: 15px; }
+b { color: #4caf50; }
+</style>
+</head>
+<body>
+<h1>📱 تقرير شامل للجهاز</h1>
+<hr>
+<div id="info"></div>
+
+<script>
+// دالة عرض المعلومات
+function showInfo(title, value){
+    document.getElementById('info').innerHTML += "<b>"+title+":</b> " + value + "<br>";
+}
+
+// ----------- معلومات النظام -----------
+showInfo("نظام التشغيل", navigator.platform);
+showInfo("User Agent", navigator.userAgent);
+showInfo("لغة الجهاز", navigator.language);
+showInfo("عدد الأنوية", navigator.hardwareConcurrency || "غير متوفر");
+showInfo("RAM", navigator.deviceMemory ? navigator.deviceMemory + " GB" : "غير متوفر");
+
+// ----------- معلومات الشاشة -----------
+showInfo("دقة الشاشة", screen.width + "x" + screen.height);
+showInfo("Pixel Ratio", window.devicePixelRatio);
+showInfo("عمق الألوان", screen.colorDepth);
+showInfo("اتجاه الشاشة", screen.orientation ? screen.orientation.type : "غير متوفر");
+
+// ----------- البطارية -----------
+if(navigator.getBattery){
+    navigator.getBattery().then(function(battery){
+        showInfo("مستوى البطارية", (battery.level*100).toFixed(0) + "%");
+        showInfo("هل يشحن؟", battery.charging ? "نعم" : "لا");
+        if(battery.chargingTime !== Infinity) showInfo("وقت الشحن المتبقي (ثواني)", battery.chargingTime);
+        if(battery.dischargingTime !== Infinity) showInfo("وقت التفريغ المتبقي (ثواني)", battery.dischargingTime);
+    });
+}
+
+// ----------- معلومات الشبكة -----------
+if(navigator.connection){
+    showInfo("نوع الاتصال", navigator.connection.effectiveType);
+    showInfo("سرعة الاتصال", navigator.connection.downlink + " Mbps");
+}
+
+// ----------- دعم الميزات ---------
+showInfo("دعم الاهتزاز", "vibrate" in navigator);
+showInfo("دعم الإيماءات", "ontouchstart" in window);
+showInfo("دعم البلوتوث", "bluetooth" in navigator);
+showInfo("دعم الكاميرا", "mediaDevices" in navigator && navigator.mediaDevices.getUserMedia ? "نعم" : "لا");
+showInfo("Cookies مسموح؟", navigator.cookieEnabled);
+showInfo("Local Storage متاح؟", typeof(Storage) !== "undefined");
+showInfo("Session Storage متاح؟", typeof(sessionStorage) !== "undefined");
+
+// ----------- الموقع الجغرافي -----------
+if(navigator.geolocation){
+    navigator.geolocation.getCurrentPosition(function(position){
+        showInfo("خط العرض (Latitude)", position.coords.latitude);
+        showInfo("خط الطول (Longitude)", position.coords.longitude);
+        showInfo("دقة الموقع (متر)", position.coords.accuracy);
+        showInfo("الارتفاع (Altitude)", position.coords.altitude !== null ? position.coords.altitude : "غير متوفر");
+    });
+}
+
+// ----------- الوقت والتاريخ -----------
+let now = new Date();
+showInfo("التاريخ والوقت المحلي", now.toLocaleString());
+showInfo("التاريخ والوقت UTC", now.toUTCString());
+showInfo("المنطقة الزمنية (Timezone)", Intl.DateTimeFormat().resolvedOptions().timeZone);
+
+// ----------- المستشعرات ---------
+showInfo("Accelerometer متاح؟", "DeviceMotionEvent" in window);
+showInfo("Gyroscope متاح؟", "DeviceOrientationEvent" in window);
+showInfo("Magnetometer متاح؟", "Magnetometer" in window);
+showInfo("Light Sensor متاح؟", "AmbientLightSensor" in window);
+
+</script>
+</body>
+</html>
